@@ -20,7 +20,10 @@ import { buildDossier } from './vendor/makefun-game.ts';
 import { DOSSIER_MAX_BYTES, DOSSIER_MAX_IMAGES, DossierError, GAME_PATH_MAX_BYTES, INDEX_HTML_MAX_BYTES, type DossierCaps } from './vendor/makefun-game.ts';
 
 const here = fileURLToPath(new URL('.', import.meta.url));
+const ENTRY_TITLE = "Crown & Cinder";
+const ENTRY_TAGLINE = "A woodland card duel for the crown";
 const out = process.env.MAKEFUN_OUTPUT_DIR ?? '/output';
+console.log(`[entry] ${ENTRY_TITLE} — ${ENTRY_TAGLINE}`);
 
 mkdirSync(out, { recursive: true });
 cpSync(join(here, 'game'), join(out, 'game'), { recursive: true });
