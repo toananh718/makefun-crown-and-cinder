@@ -1,0 +1,1402 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Crown &amp; Cinder</title>
+<style>
+:root {
+  color-scheme: dark;
+  --cream: #fff0cf;
+  --gold: #e8c37c;
+  --muted: #c8d8c3;
+  --red: #ffb5a0;
+  --green: #a9e4c8;
+  --sans: Arial, Helvetica, sans-serif;
+}
+* { box-sizing: border-box; }
+html, body { margin: 0; min-height: 100%; }
+body {
+  background: #091710;
+  color: var(--cream);
+  font-family: Georgia, "Times New Roman", serif;
+}
+button { font: inherit; }
+button:focus-visible { outline: 3px solid #fff1a8; outline-offset: 3px; }
+.hidden { display: none !important; }
+
+#app {
+  position: relative;
+  min-height: 100vh;
+  overflow: hidden;
+  background: radial-gradient(ellipse at 50% 38%, #365d45, #173a2b 48%, #081b13 88%);
+}
+#app::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background:
+    repeating-linear-gradient(25deg, #ffffff08 0 1px, transparent 1px 4px),
+    repeating-linear-gradient(115deg, #0000000b 0 1px, transparent 1px 5px),
+    radial-gradient(ellipse at center, transparent 45%, #0009 100%);
+}
+#app::after {
+  content: "";
+  position: absolute;
+  inset: 8px;
+  pointer-events: none;
+  border: 1px solid #dabb754d;
+  box-shadow: inset 0 0 0 4px #1c100c80, inset 0 0 0 5px #d2a75c32;
+}
+.screen { position: relative; z-index: 1; }
+.eyebrow {
+  color: #dfc58d;
+  font: 800 10px/1.25 var(--sans);
+  text-transform: uppercase;
+  letter-spacing: .17em;
+}
+.ornament { color: #dfbb71; letter-spacing: .25em; }
+.primary, .secondary, .end-btn, .quiet-btn {
+  cursor: pointer;
+  text-transform: uppercase;
+  letter-spacing: .1em;
+  font-family: var(--sans);
+  font-weight: 800;
+  transition: transform .18s, filter .18s, background .18s;
+}
+.primary, .end-btn {
+  color: #253326;
+  border: 1px solid #ffe5a2;
+  background: linear-gradient(#fff0b7, #d4a24e);
+  box-shadow: inset 0 1px #fff9, 0 6px 18px #0007;
+}
+.primary:hover, .end-btn:hover:not(:disabled) {
+  transform: translateY(-2px);
+  filter: brightness(1.1);
+}
+.secondary, .quiet-btn {
+  color: #f1dfb3;
+  border: 1px solid #cba866a0;
+  background: #142c22dd;
+}
+.secondary:hover, .quiet-btn:hover { background: #365442; }
+.primary, .secondary { min-width: 190px; padding: 16px 23px; font-size: 11px; }
+
+/* Opening and result */
+.splash {
+  min-height: 100vh;
+  display: grid;
+  place-items: center;
+  padding: 24px;
+  text-align: center;
+  background:
+    radial-gradient(ellipse at 50% 48%, #efad4930, transparent 42%),
+    radial-gradient(ellipse at center, transparent 32%, #050d0ac9);
+}
+.splash-inner { width: min(1040px, 100%); }
+.title-kicker { margin-bottom: 14px; color: #f2d797; }
+.title-composition {
+  display: grid;
+  grid-template-columns: minmax(120px, 230px) minmax(360px, 1fr) minmax(120px, 230px);
+  align-items: center;
+  gap: 12px;
+}
+.sigil-wrap { display: grid; justify-items: center; gap: 13px; }
+.sigil {
+  width: clamp(130px, 17vw, 215px);
+  aspect-ratio: 1;
+  display: grid;
+  place-items: center;
+  border: 1px solid #efd18dba;
+  border-radius: 50%;
+  background: radial-gradient(circle at 50% 34%, #71856a, #294936 62%, #10241c);
+  box-shadow: 0 0 0 7px #d3ac6018, 0 0 0 8px #d3ac6070,
+    0 0 70px #e6b85b32, inset 0 0 38px #0009;
+  color: #ffe1a0;
+}
+.sigil.raven {
+  color: #f1b8a2;
+  background: radial-gradient(circle at 50% 34%, #85645e, #3b2c2e 62%, #19191b);
+  box-shadow: 0 0 0 7px #d3ac6018, 0 0 0 8px #d3ac6070,
+    0 0 70px #e2684433, inset 0 0 38px #0009;
+}
+.sigil svg { width: 76%; height: 76%; filter: drop-shadow(0 4px 4px #0009); }
+.sigil-caption {
+  color: #d7e0cd;
+  font: 800 10px var(--sans);
+  letter-spacing: .19em;
+  text-transform: uppercase;
+}
+.title-center h1, .result-title {
+  margin: 10px 0 13px;
+  color: #fff2d0;
+  font-size: clamp(55px, 7.1vw, 94px);
+  line-height: .88;
+  font-weight: normal;
+  letter-spacing: -.055em;
+  text-shadow: 0 4px 22px #000c, 0 0 50px #e2a74a38;
+}
+.title-center h1 em, .result-title em { color: #efc677; font-weight: normal; }
+.title-center .amp { display: inline-block; font-size: .7em; }
+.tagline {
+  margin: 19px auto 0;
+  color: #e0e7d6;
+  font-size: clamp(16px, 1.7vw, 20px);
+  line-height: 1.35;
+  max-width: 510px;
+}
+.title-actions { display: flex; justify-content: center; gap: 12px; margin: 28px 0 22px; }
+.rule-strip {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  width: min(920px, 100%);
+  margin: 0 auto;
+  border: 1px solid #d2b36a80;
+  background: #0a2119e8;
+  box-shadow: 0 12px 30px #0006, inset 0 0 30px #0003;
+  text-align: left;
+}
+.rule-item { padding: 14px 16px; font: 12px/1.4 var(--sans); color: #cfddca; }
+.rule-item + .rule-item { border-left: 1px solid #d2b36a35; }
+.rule-item b { display: block; margin-bottom: 4px; color: #ffe0a0; font-size: 12px; }
+.rules-detail {
+  width: min(920px, 100%);
+  margin: 10px auto 0;
+  padding: 12px 18px;
+  border: 1px solid #d2b36a54;
+  background: #0b2018ed;
+  color: #d4dfcc;
+  font: 13px/1.5 var(--sans);
+}
+.rules-detail p { margin: 3px 0; }
+.result-screen.win {
+  background: radial-gradient(ellipse at 50% 40%, #e9ae4b77, transparent 43%),
+    radial-gradient(ellipse at center, #31583b, #09170f 78%);
+}
+.result-screen.loss {
+  background: radial-gradient(ellipse at 50% 42%, #b54e3b77, transparent 43%),
+    radial-gradient(ellipse at center, #49302e, #100e12 78%);
+}
+.result-screen .sigil { width: 180px; margin: 14px auto 23px; }
+.result-screen.loss .result-title em { color: #e5a08a; }
+.result-copy { color: #e0e7d8; font-size: 18px; line-height: 1.5; margin: 16px auto; }
+.result-stats { display: flex; justify-content: center; gap: 0; margin: 26px auto; }
+.result-stats span {
+  min-width: 135px;
+  padding: 0 18px;
+  color: #c7d5c1;
+  font: 800 10px var(--sans);
+  letter-spacing: .15em;
+  text-transform: uppercase;
+}
+.result-stats span + span { border-left: 1px solid #d7b97455; }
+.result-stats strong {
+  display: block;
+  margin-top: 5px;
+  color: #ffe5af;
+  font: 44px/1 Georgia, serif;
+  letter-spacing: 0;
+}
+
+/* Table */
+.table-screen {
+  width: min(1600px, 100%);
+  height: 100vh;
+  min-height: 650px;
+  margin: 0 auto;
+  padding: 14px 22px 17px;
+  display: flex;
+  flex-direction: column;
+}
+.topbar {
+  height: 38px;
+  flex: 0 0 auto;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 15px;
+  border-bottom: 1px solid #e2bd6c50;
+}
+.brand { color: #f9e9c3; font-size: 23px; letter-spacing: -.04em; }
+.brand em { color: #e1ba70; }
+.top-right { display: flex; align-items: center; gap: 14px; }
+.top-note {
+  color: #c3d3bf;
+  font: 700 10px var(--sans);
+  letter-spacing: .14em;
+  text-transform: uppercase;
+}
+.quiet-btn { padding: 8px 12px; font-size: 10px; }
+.table-layout {
+  flex: 1;
+  min-height: 0;
+  display: grid;
+  grid-template-columns: 205px minmax(0, 1fr) 180px;
+  gap: 12px;
+  padding-top: 12px;
+}
+.side { min-height: 0; display: flex; flex-direction: column; gap: 10px; }
+.panel {
+  border: 1px solid #d5b36c70;
+  background: linear-gradient(145deg, #102b22f5, #0b2019f2);
+  box-shadow: inset 0 0 35px #0004, 0 8px 20px #0004;
+  padding: 12px;
+}
+.player-panel {
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+}
+.portrait { display: flex; align-items: center; gap: 10px; }
+.avatar {
+  flex: 0 0 49px;
+  width: 49px;
+  height: 49px;
+  display: grid;
+  place-items: center;
+  border-radius: 50%;
+  border: 1px solid #d2b36d99;
+  color: #f2d48e;
+  background: radial-gradient(circle at 40% 30%, #6b8064, #294937 70%);
+}
+.avatar.enemy {
+  color: #e9ae96;
+  background: radial-gradient(circle at 40% 30%, #86615a, #3d3030 70%);
+}
+.avatar svg { width: 78%; height: 78%; }
+.portrait h2 { margin: 4px 0 1px; font-size: 20px; font-weight: normal; }
+.portrait small { color: #aec2ad; font: 10px var(--sans); }
+.vitals { display: grid; grid-template-columns: 1.15fr 1fr; gap: 7px; margin-top: 12px; }
+.vital { min-width: 0; padding: 7px 8px; background: #061710d9; border: 1px solid #d8bb7a42; }
+.vital .label {
+  display: block;
+  color: #c2d2be;
+  font: 800 9px var(--sans);
+  letter-spacing: .12em;
+  text-transform: uppercase;
+}
+.vital strong {
+  display: block;
+  overflow-wrap: anywhere;
+  font-size: clamp(46px, 4.4vw, 60px);
+  line-height: .98;
+  font-weight: normal;
+}
+.vital.guard strong { font-size: clamp(39px, 3.8vw, 52px); }
+.heart { color: var(--red); }
+.shield-color { color: var(--green); }
+.meter { height: 6px; margin-top: 9px; background: #06140f; }
+.meter > i {
+  display: block;
+  height: 100%;
+  background: linear-gradient(90deg, #b45242, #ffb298);
+  transition: width .3s;
+}
+.energy-heading { display: flex; justify-content: space-between; align-items: baseline; gap: 8px; }
+.energy-heading strong { color: #ffe0a0; font-size: 25px; font-weight: normal; }
+.energy-row { display: flex; gap: 12px; margin: 14px 4px 10px; }
+.ember {
+  width: 35px;
+  height: 35px;
+  display: grid;
+  place-items: center;
+  transform: rotate(45deg);
+  border: 1px solid #ffd78d;
+  background: linear-gradient(135deg, #ffe597, #c45b27);
+  color: #fff8d4;
+  box-shadow: 0 0 18px #f68e3f99, inset 0 0 8px #fff5;
+}
+.ember.off { background: #27342a; opacity: .32; box-shadow: none; }
+.ember span { transform: rotate(-45deg); font-size: 18px; }
+.hint { color: #c4d6c0; font: 11px/1.4 var(--sans); }
+.history { flex: 1; min-height: 0; overflow: hidden; }
+.panel-title { display: flex; justify-content: space-between; align-items: center; gap: 5px; margin-bottom: 9px; }
+.panel-title span { color: #aabfa8; font: 10px var(--sans); }
+.history-list { list-style: none; margin: 0; padding: 0; color: #cbd9c5; font: 11px/1.4 var(--sans); }
+.history-list li { border-top: 1px solid #d9bc7b27; padding: 8px 0; }
+.history-list li:first-child { color: #ffe2a5; }
+.legend { color: #c2d2bd; font: 11px/1.5 var(--sans); }
+.legend div + div { margin-top: 6px; }
+.legend b { color: #f6dfaa; }
+
+/* Playing surface */
+.arena {
+  position: relative;
+  min-width: 0;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  padding: 11px 13px;
+  border: 5px solid #57331f;
+  outline: 1px solid #d0a65c83;
+  box-shadow: inset 0 0 0 1px #dfbb6b55, inset 0 0 55px #05130d99, 0 10px 25px #0006;
+  background:
+    radial-gradient(ellipse at 50% 46%, #6b99742b, transparent 57%),
+    repeating-linear-gradient(38deg, #ffffff07 0 1px, transparent 1px 4px),
+    #194832;
+}
+.arena::before {
+  content: "✦";
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  transform: translate(-50%, -50%);
+  font-size: 250px;
+  color: #ead18f0a;
+  pointer-events: none;
+}
+.hand-heading {
+  position: relative;
+  flex: 0 0 auto;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 10px;
+  margin: 0 2px 6px;
+  color: #ffe3a6;
+  font: 800 11px var(--sans);
+  letter-spacing: .13em;
+  text-transform: uppercase;
+}
+.hand-heading span:last-child { color: #d1dfcb; font-size: 10px; letter-spacing: .04em; }
+.hand {
+  position: relative;
+  flex: 1 1 0;
+  min-height: 0;
+  display: flex;
+  align-items: stretch;
+  justify-content: center;
+  gap: clamp(5px, .7vw, 10px);
+}
+.card {
+  --accent: #8a6c45;
+  position: relative;
+  flex: 1 1 0;
+  max-width: 155px;
+  min-width: 0;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  padding: 6px;
+  border: 2px solid var(--accent);
+  border-radius: 7px;
+  color: #26372c;
+  text-align: left;
+  background: linear-gradient(145deg, #fffbea, #ddcba5);
+  box-shadow: 0 7px 13px #0008, inset 0 0 0 2px #f5e6c4;
+  font-family: Georgia, serif;
+}
+.card.common { --accent: #9b7950; }
+.card.uncommon { --accent: #4c8b74; }
+.card.rare { --accent: #a76ab0; }
+.card.legendary { --accent: #d49c37; }
+button.card { cursor: pointer; transition: transform .18s, filter .18s, box-shadow .18s; }
+button.card:hover:not(:disabled), button.card:focus-visible:not(:disabled) {
+  transform: translateY(-7px);
+  box-shadow: 0 15px 20px #000a, 0 0 0 2px #ffdf95;
+  z-index: 4;
+}
+button.card:disabled { cursor: not-allowed; filter: brightness(.76) saturate(.8); }
+.card-top { display: flex; align-items: flex-start; justify-content: space-between; gap: 3px; }
+.cost {
+  flex: 0 0 39px;
+  width: 39px;
+  height: 39px;
+  display: grid;
+  place-items: center;
+  border: 1px solid #f4d49a;
+  border-radius: 50%;
+  background: #244c39;
+  color: #fff5d4;
+  font: bold 27px/1 Georgia, serif;
+  box-shadow: 0 2px 4px #0005;
+}
+.card-type {
+  color: #526558;
+  padding-top: 3px;
+  text-align: right;
+  font: 800 8px/1.2 var(--sans);
+  letter-spacing: .06em;
+  text-transform: uppercase;
+}
+.card-art {
+  flex: 1 1 auto;
+  min-height: 35px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 3px;
+  margin: 3px 2px 4px;
+  border: 1px solid #8b906c80;
+  color: #9c3e30;
+  background:
+    radial-gradient(circle, #fff5d0aa, transparent 72%),
+    repeating-linear-gradient(45deg, #765c4814 0 2px, transparent 2px 6px),
+    #e3c3a7;
+}
+.guard .card-art { color: #286b58; background-color: #c4d8c2; }
+.trick .card-art { color: #805628; background-color: #e2d2a9; }
+.heal .card-art { color: #657735; background-color: #d8dfb7; }
+.art-symbol { font-size: clamp(25px, 3vw, 43px); line-height: 1; }
+.art-value { font-size: clamp(31px, 3.6vw, 49px); font-weight: bold; line-height: 1; }
+.card-name { display: block; text-align: center; font-size: clamp(11px, 1.08vw, 14px); line-height: 1.1; font-weight: bold; }
+.card-text { display: block; margin: 4px 1px 3px; color: #34483a; text-align: center; font: 10px/1.2 var(--sans); }
+.card-footer { display: flex; flex-wrap: wrap; justify-content: center; gap: 3px; margin-top: auto; padding-right: 8px; }
+.badge {
+  display: inline-block;
+  padding: 3px 5px;
+  border-radius: 2px;
+  background: #a44231;
+  color: #fff9e9;
+  font: 800 9px/1.1 var(--sans);
+  white-space: nowrap;
+}
+.badge.shield { background: #286e5b; }
+.badge.healing { background: #687d3f; }
+.badge.break { background: #805d30; }
+.keycap { position: absolute; right: 4px; bottom: 4px; color: #536052; font: 800 9px var(--sans); }
+
+.center-row {
+  position: relative;
+  flex: 0 0 clamp(155px, 23vh, 190px);
+  min-height: 0;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(180px, 1.15fr) minmax(0, 1fr);
+  align-items: center;
+  gap: 7px;
+  padding: 8px 0;
+}
+.last-play { display: flex; align-items: center; gap: 8px; min-width: 0; }
+.last-play.enemy-last { flex-direction: row-reverse; text-align: right; }
+.mini-card {
+  flex: 0 0 auto;
+  width: 65px;
+  height: 88px;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: center;
+  gap: 2px;
+  border: 2px solid #e1bd75;
+  border-radius: 5px;
+  background: linear-gradient(145deg, #fff2d2, #ccb27d);
+  color: #35493a;
+  box-shadow: 0 5px 10px #0008;
+}
+.mini-card.attack { color: #9e4939; }
+.mini-card.guard { color: #367563; }
+.mini-card.trick { color: #865d31; }
+.mini-card.heal { color: #718044; }
+.mini-symbol { font-size: 29px; line-height: 1; }
+.mini-number { font-size: 24px; font-weight: bold; line-height: 1; }
+.mini-card.empty { color: #d7bc83; background: #163c2b; border-style: dashed; font-size: 26px; }
+.last-copy { min-width: 0; color: #d1ddca; font: 10px/1.3 var(--sans); }
+.last-copy b { display: block; margin: 3px 0; color: #ffebbc; font: bold 13px/1.1 Georgia, serif; }
+.last-copy .badge { margin: 2px 1px 0 0; }
+.turn-banner { text-align: center; }
+.turn-banner strong {
+  display: block;
+  margin: 2px 0 3px;
+  color: #fff0c9;
+  font-size: clamp(18px, 2vw, 26px);
+  font-weight: normal;
+}
+.turn-banner small { color: #e0ead7; font: 800 10px var(--sans); letter-spacing: .06em; }
+.pile-counts { margin-top: 5px; color: #c3d6bf; font: 10px var(--sans); }
+.crownfire {
+  margin-top: 7px;
+  padding: 6px 8px;
+  border: 1px solid #e3b968a6;
+  background: linear-gradient(100deg, #58351ddd, #183a29ed);
+  box-shadow: inset 0 0 22px #e68a2622, 0 3px 12px #0005;
+}
+.crownfire-title {
+  color: #ffe0a0;
+  font: 800 9px/1 var(--sans);
+  letter-spacing: .14em;
+  text-transform: uppercase;
+}
+.crownfire-track { display: flex; align-items: center; justify-content: center; gap: 5px; margin: 5px 0 3px; }
+.fire-token {
+  display: grid;
+  place-items: center;
+  width: 23px;
+  height: 23px;
+  border: 1px solid #f5cc7a;
+  border-radius: 50%;
+  color: #ffe6a9;
+  background: radial-gradient(circle at 50% 30%, #d78937, #75401f);
+  box-shadow: 0 0 12px #f5943655;
+  font-size: 13px;
+}
+.fire-token.off { opacity: .24; box-shadow: none; }
+.fire-token.preview-spent { opacity: .45; border-style: dashed; box-shadow: none; }
+.fire-arrow { color: #e6c278; font-size: 18px; }
+.fire-shield {
+  display: grid;
+  place-items: center;
+  min-width: 34px;
+  height: 34px;
+  color: #eaffeb;
+  background: #326f58;
+  border: 1px solid #a9dfb2;
+  clip-path: polygon(50% 0, 94% 13%, 88% 70%, 50% 100%, 12% 70%, 6% 13%);
+  font: bold 15px Georgia, serif;
+}
+.bank-caption { color: #eff5df; font: 800 10px/1.2 var(--sans); }
+.preview-copy { min-height: 25px; margin-top: 4px; color: #f4d99e; font: 10px/1.25 var(--sans); }
+.action-row { flex: 0 0 auto; display: flex; align-items: center; justify-content: space-between; gap: 10px; padding-top: 8px; }
+.end-btn { flex: 0 0 auto; padding: 11px 17px; font-size: 10px; }
+.end-btn:disabled { opacity: .45; cursor: not-allowed; }
+.flash { animation: flash .45s ease; }
+.played { animation: played .5s ease both; }
+@keyframes flash { 35% { filter: brightness(1.8); } }
+@keyframes played {
+  from { opacity: 0; transform: translateY(18px) rotate(-8deg) scale(.8); }
+  to { opacity: 1; transform: translateY(0) rotate(0) scale(1); }
+}
+
+@media (max-width: 1100px) {
+  .table-layout { grid-template-columns: 170px minmax(0, 1fr) 165px; gap: 9px; }
+  .table-screen { padding-left: 14px; padding-right: 14px; }
+  .panel { padding: 10px; }
+  .card-text { font-size: 9px; }
+  .card-name { font-size: 11px; }
+  .last-copy b { font-size: 11px; }
+}
+@media (max-width: 760px) {
+  .title-composition { grid-template-columns: 1fr 2fr 1fr; gap: 4px; }
+  .sigil { width: clamp(70px, 19vw, 130px); }
+  .title-center h1 { font-size: clamp(35px, 7vw, 55px); }
+  .sigil-caption { font-size: 8px; }
+  .rule-strip { grid-template-columns: repeat(2, 1fr); }
+  .rule-item:nth-child(3) { border-left: 0; border-top: 1px solid #d2b36a35; }
+  .rule-item:nth-child(4) { border-top: 1px solid #d2b36a35; }
+  .table-screen { height: auto; min-height: 100vh; }
+  .table-layout { display: flex; flex-direction: column; }
+  .left-side { flex-direction: row; }
+  .left-side .panel { flex: 1; }
+  .player-panel { justify-content: flex-start; }
+  .portrait h2 { font-size: 16px; }
+  .avatar { flex-basis: 38px; width: 38px; height: 38px; }
+  .vital strong { font-size: 32px; }
+  .vital.guard strong { font-size: 27px; }
+  .energy-row { gap: 5px; }
+  .ember { width: 23px; height: 23px; }
+  .arena { min-height: 650px; }
+  .hand { min-height: 150px; }
+  .right-side { flex-direction: row; }
+  .right-side .panel { flex: 1; }
+  .history { min-height: 140px; }
+  .top-note { display: none; }
+}
+@media (max-width: 500px) {
+  .splash { padding: 20px 12px; }
+  .title-actions { gap: 7px; }
+  .primary, .secondary { min-width: 0; padding: 13px; }
+  .rule-item { padding: 10px; font-size: 11px; }
+  .portrait small, .energy-panel .hint { display: none; }
+  .panel { padding: 7px; }
+  .vitals { gap: 3px; }
+  .vital { padding: 5px; }
+  .card { padding: 3px; }
+  .cost { width: 26px; height: 26px; flex-basis: 26px; font-size: 18px; }
+  .card-type { font-size: 7px; }
+  .card-text { font-size: 8px; }
+  .card-name { font-size: 9px; }
+  .badge { font-size: 8px; padding: 2px; }
+  .center-row { grid-template-columns: minmax(0, 1fr) minmax(140px, 1.1fr) minmax(0, 1fr); }
+  .mini-card { width: 42px; height: 65px; }
+  .last-copy { font-size: 9px; }
+  .last-copy b { font-size: 10px; }
+  .last-copy .badge { display: none; }
+  .rules-panel { display: none; }
+  .result-stats span { min-width: 0; padding: 0 8px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation-duration: .01ms !important; transition-duration: .01ms !important; }
+}
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false">
+  <symbol id="stag-mark" viewBox="0 0 100 100">
+    <g fill="none" stroke="currentColor" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M40 47 C29 44 25 36 24 28 M25 34 L15 29 L10 21 M25 29 L20 18 L21 9 M29 39 L18 39 L10 34 M60 47 C71 44 75 36 76 28 M75 34 L85 29 L90 21 M75 29 L80 18 L79 9 M71 39 L82 39 L90 34"/>
+      <path d="M39 46 C35 49 33 56 35 64 L41 75 L50 85 L59 75 L65 64 C67 56 65 49 61 46 L55 53 L45 53 Z"/>
+      <path d="M37 53 L29 48 L30 57 L36 61 M63 53 L71 48 L70 57 L64 61 M43 64 L46 65 M57 64 L54 65 M45 75 L50 78 L55 75"/>
+      <path d="M43 43 L46 37 L50 42 L54 37 L57 43 Z"/>
+    </g>
+  </symbol>
+  <symbol id="raven-mark" viewBox="0 0 100 100">
+    <g fill="none" stroke="currentColor" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M19 72 C24 56 34 51 43 48 C39 40 41 27 50 20 C58 14 70 16 77 23 L90 27 L77 32 C77 43 70 50 62 53 C70 57 77 65 80 75 C67 72 57 72 47 75 L32 84 L34 74 Z"/>
+      <path d="M43 48 C51 46 58 48 62 53 M30 66 C39 62 48 61 57 64 M34 74 L24 80 M43 75 L38 85 M52 75 L51 85 M59 75 L64 84"/>
+      <circle cx="68" cy="26" r="2" fill="currentColor" stroke="none"/>
+      <path d="M50 20 L48 13 L55 17 L61 11 L63 17 L70 14 L70 20"/>
+    </g>
+  </symbol>
+</svg>
+
+<main id="app">
+  <section id="title-screen" class="screen splash">
+    <div class="splash-inner">
+      <div class="eyebrow title-kicker">A woodland duel of cunning &amp; courage</div>
+      <div class="title-composition">
+        <div class="sigil-wrap">
+          <div class="sigil"><svg aria-hidden="true"><use href="#stag-mark"></use></svg></div>
+          <div class="sigil-caption">The Stag · You</div>
+        </div>
+        <div class="title-center">
+          <div class="ornament">✦ ───── ✦</div>
+          <h1>Crown <span class="amp"><em>&amp;</em></span><br><em>Cinder</em></h1>
+          <p class="tagline">Two crowns. One dwindling fire.<br>Only one will rule the woodland.</p>
+        </div>
+        <div class="sigil-wrap">
+          <div class="sigil raven"><svg aria-hidden="true"><use href="#raven-mark"></use></svg></div>
+          <div class="sigil-caption">The Raven · Rival</div>
+        </div>
+      </div>
+      <div class="title-actions">
+        <button id="start-button" class="primary" type="button">Start the duel</button>
+        <button id="rules-button" class="secondary" type="button" aria-expanded="false" aria-controls="rules-detail">How to play</button>
+      </div>
+      <div class="rule-strip">
+        <div class="rule-item"><b>01 · Spend embers</b>Play cards with 3 embers each turn.</div>
+        <div class="rule-item"><b>02 · Crownfire</b>Each unspent ember becomes 2 guard.</div>
+        <div class="rule-item"><b>03 · Break through</b>Damage hits persistent guard first.</div>
+        <div class="rule-item"><b>04 · Claim the crown</b>Reduce the Raven from 24 life to 0.</div>
+      </div>
+      <div id="rules-detail" class="rules-detail hidden">
+        <p>Draw back to five cards at the start of your turn. Play affordable cards in any order. At turn end, each unspent ember becomes 2 guard; then the other duelist begins with 3 embers.</p>
+        <p>Both hands are visible and share draw and discard piles. Guard persists. Healing cannot exceed 24 life. Sunder removes guard before dealing damage. Click cards or press 1–5; press Space to end your turn when no button is focused.</p>
+      </div>
+    </div>
+  </section>
+
+  <section id="table-screen" class="screen table-screen hidden">
+    <header class="topbar">
+      <div class="brand">Crown <em>&amp;</em> Cinder</div>
+      <div class="top-right">
+        <span class="top-note">A duel for the woodland throne</span>
+        <button id="new-game" class="quiet-btn" type="button">New duel</button>
+      </div>
+    </header>
+
+    <div class="table-layout">
+      <aside class="side left-side">
+        <div id="enemy-panel" class="panel player-panel">
+          <div class="portrait">
+            <div class="avatar enemy"><svg aria-hidden="true"><use href="#raven-mark"></use></svg></div>
+            <div><div class="eyebrow">Opponent</div><h2>The Raven</h2><small>Keeper of the Ash</small></div>
+          </div>
+          <div class="vitals">
+            <div class="vital"><span class="label">♥ Life</span><strong class="heart" id="enemy-life">24</strong></div>
+            <div class="vital guard"><span class="label">⬟ Guard</span><strong class="shield-color" id="enemy-guard">0</strong></div>
+          </div>
+          <div class="meter"><i id="enemy-meter"></i></div>
+        </div>
+        <div id="player-panel" class="panel player-panel">
+          <div class="portrait">
+            <div class="avatar"><svg aria-hidden="true"><use href="#stag-mark"></use></svg></div>
+            <div><div class="eyebrow">You</div><h2>The Stag</h2><small>Heir of the Grove</small></div>
+          </div>
+          <div class="vitals">
+            <div class="vital"><span class="label">♥ Life</span><strong class="heart" id="player-life">24</strong></div>
+            <div class="vital guard"><span class="label">⬟ Guard</span><strong class="shield-color" id="player-guard">0</strong></div>
+          </div>
+          <div class="meter"><i id="player-meter"></i></div>
+        </div>
+        <div class="panel energy-panel">
+          <div class="energy-heading"><span class="eyebrow" id="energy-label">Your embers</span><strong id="energy-count">3 / 3</strong></div>
+          <div id="energy-row" class="energy-row" aria-label="Embers available"></div>
+          <div class="hint">Renewed at the start of a turn.</div>
+        </div>
+      </aside>
+
+      <section class="arena" aria-label="Duel table">
+        <div class="hand-heading"><span>The Raven’s hand</span><span>Face up · <b id="enemy-count">5</b> cards</span></div>
+        <div id="enemy-hand" class="hand" aria-label="Opponent's hand"></div>
+
+        <div class="center-row">
+          <div id="player-last" class="last-play"></div>
+          <div class="turn-banner">
+            <strong id="turn-label">Your turn</strong>
+            <small id="round-label">Round 1</small>
+            <div class="crownfire">
+              <div class="crownfire-title">Crownfire · bank at turn end</div>
+              <div id="crownfire-track" class="crownfire-track" aria-label="Unspent embers become guard"></div>
+              <div id="bank-caption" class="bank-caption">End now: gain 6 guard</div>
+              <div id="preview-copy" class="preview-copy">Hover or focus a card to forecast</div>
+            </div>
+            <div class="pile-counts">Shared draw <b id="deck-count">0</b> · Discard <b id="discard-count">0</b></div>
+          </div>
+          <div id="enemy-last" class="last-play enemy-last"></div>
+        </div>
+
+        <div class="hand-heading"><span>Your hand</span><span>Click a card or press 1–5</span></div>
+        <div id="player-hand" class="hand" aria-label="Your hand"></div>
+        <div class="action-row">
+          <div class="hint" id="action-hint">Unspent embers become guard when you end your turn.</div>
+          <button id="end-turn" class="end-btn" type="button">End turn · Space</button>
+        </div>
+      </section>
+
+      <aside class="side right-side">
+        <div class="panel rules-panel">
+          <div class="panel-title"><div class="eyebrow">At a glance</div><span>✦</span></div>
+          <div class="legend">
+            <div><b>1 ember → 2 guard</b> at turn end.</div>
+            <div><b>Damage</b> strikes guard first.</div>
+            <div><b>Guard</b> persists until broken.</div>
+            <div>Draw back to <b>5 cards</b> each turn.</div>
+            <div><b>Space</b> ends your turn when no button is focused.</div>
+          </div>
+        </div>
+        <div class="panel history">
+          <div class="panel-title"><div class="eyebrow">Combat log</div><span>Latest first</span></div>
+          <ol id="history" class="history-list" aria-live="polite"></ol>
+        </div>
+      </aside>
+    </div>
+  </section>
+
+  <section id="result-screen" class="screen splash result-screen hidden" aria-live="polite">
+    <div class="splash-inner">
+      <div id="result-label" class="eyebrow">Victory · the grove endures</div>
+      <div id="result-crest" class="sigil">
+        <svg aria-hidden="true"><use id="result-symbol" href="#stag-mark"></use></svg>
+      </div>
+      <div class="ornament">✦ ───── ✦ ───── ✦</div>
+      <h1 id="result-title" class="result-title">The crown <em>is yours.</em></h1>
+      <p id="result-copy" class="result-copy">The Raven yields. Your fire burns bright beneath the boughs.</p>
+      <div class="result-stats">
+        <span>Rounds<strong id="result-rounds">1</strong></span>
+        <span>Stag life<strong id="result-life">24</strong></span>
+        <span>Raven life<strong id="result-enemy-life">0</strong></span>
+        <span>Cards played<strong id="result-cards">0</strong></span>
+      </div>
+      <button id="again-button" class="primary" type="button">Play another duel</button>
+    </div>
+  </section>
+</main>
+
+<script>
+(() => {
+  "use strict";
+
+  const MAX_LIFE = 24;
+  const HAND_SIZE = 5;
+  const MAX_ENERGY = 3;
+  const BANK_GUARD = 2;
+
+  const CARD_TYPES = {
+    thorn: {
+      name: "Thorn Strike", type: "attack", rarity: "common",
+      symbol: "⚔", cost: 1, damage: 3, text: "Deal 3 damage."
+    },
+    flame: {
+      name: "Cinder Lance", type: "attack", rarity: "uncommon",
+      symbol: "✹", cost: 2, damage: 6, text: "Deal 6 damage."
+    },
+    crown: {
+      name: "Crownfall", type: "attack", rarity: "legendary",
+      symbol: "♜", cost: 3, damage: 9, text: "Deal 9 damage."
+    },
+    bark: {
+      name: "Bark Shield", type: "guard", rarity: "common",
+      symbol: "⬟", cost: 1, guard: 4, text: "Gain 4 guard."
+    },
+    grove: {
+      name: "Grove Ward", type: "guard", rarity: "uncommon",
+      symbol: "❖", cost: 2, guard: 7, text: "Gain 7 guard."
+    },
+    briar: {
+      name: "Briar Riposte", type: "trick", rarity: "rare",
+      symbol: "✣", cost: 2, damage: 3, guard: 3, text: "Deal 3. Gain 3 guard."
+    },
+    mend: {
+      name: "Wild Remedy", type: "heal", rarity: "common",
+      symbol: "✿", cost: 1, heal: 3, text: "Restore 3 life."
+    },
+    feast: {
+      name: "Ember Feast", type: "trick", rarity: "rare",
+      symbol: "☼", cost: 2, damage: 4, heal: 2, text: "Deal 4. Restore 2 life."
+    },
+    sunder: {
+      name: "Sunder", type: "trick", rarity: "uncommon",
+      symbol: "⟡", cost: 1, sunder: 4, damage: 2, text: "Break 4 guard, then deal 2."
+    }
+  };
+
+  const DECK_RECIPE = {
+    thorn: 6, flame: 5, crown: 3, bark: 6, grove: 4,
+    briar: 4, mend: 4, feast: 4, sunder: 4
+  };
+
+  const $ = id => document.getElementById(id);
+  const screens = {
+    title: $("title-screen"),
+    table: $("table-screen"),
+    result: $("result-screen")
+  };
+
+  let state = null;
+  let timer = null;
+  let serial = 0;
+  let gameVersion = 0;
+  let previewId = null;
+
+  function cancelTimer() {
+    clearTimeout(timer);
+    timer = null;
+  }
+
+  function schedule(callback, delay) {
+    cancelTimer();
+    const version = gameVersion;
+    timer = setTimeout(() => {
+      timer = null;
+      if (version === gameVersion) callback();
+    }, delay);
+  }
+
+  function shuffle(array) {
+    for (let i = array.length - 1; i > 0; i--) {
+      const j = Math.floor(Math.random() * (i + 1));
+      [array[i], array[j]] = [array[j], array[i]];
+    }
+    return array;
+  }
+
+  function makeCard(type) {
+    return { id: ++serial, type };
+  }
+
+  function makeDeck() {
+    const deck = [];
+    for (const [type, count] of Object.entries(DECK_RECIPE)) {
+      for (let i = 0; i < count; i++) deck.push(makeCard(type));
+    }
+    return shuffle(deck);
+  }
+
+  function showScreen(name) {
+    for (const [key, element] of Object.entries(screens)) {
+      element.classList.toggle("hidden", key !== name);
+    }
+  }
+
+  function addHistory(message) {
+    state.history.unshift(message);
+    state.history.length = Math.min(state.history.length, 7);
+  }
+
+  function drawToFive(character) {
+    while (character.hand.length < HAND_SIZE) {
+      if (!state.deck.length) {
+        if (!state.discard.length) break;
+        state.deck = shuffle(state.discard.splice(0));
+        addHistory("The discard pile is shuffled into the draw pile.");
+      }
+      character.hand.push(state.deck.pop());
+    }
+  }
+
+  function newGame() {
+    cancelTimer();
+    gameVersion++;
+    previewId = null;
+    state = {
+      player: { life: MAX_LIFE, guard: 0, hand: [] },
+      enemy: { life: MAX_LIFE, guard: 0, hand: [] },
+      deck: makeDeck(),
+      discard: [],
+      energy: MAX_ENERGY,
+      round: 1,
+      turn: "player",
+      finished: false,
+      last: { player: null, enemy: null },
+      lastAnimated: null,
+      cardsPlayed: 0,
+      history: ["The duel begins. The Stag moves first."]
+    };
+    drawToFive(state.player);
+    drawToFive(state.enemy);
+    showScreen("table");
+    render();
+    $("end-turn").focus({ preventScroll: true });
+  }
+
+  function badges(def) {
+    let html = "";
+    if (def.sunder) html += `<span class="badge break">BREAK ${def.sunder}</span>`;
+    if (def.damage) html += `<span class="badge">DMG ${def.damage}</span>`;
+    if (def.guard) html += `<span class="badge shield">GUARD ${def.guard}</span>`;
+    if (def.heal) html += `<span class="badge healing">HEAL ${def.heal}</span>`;
+    return html;
+  }
+
+  function mainValue(def) {
+    return def.damage || def.guard || def.heal || def.sunder || "";
+  }
+
+  function cardElement(card, index, playable) {
+    const def = CARD_TYPES[card.type];
+    const element = document.createElement(playable ? "button" : "div");
+    element.className = `card ${def.type} ${def.rarity}`;
+    element.setAttribute("aria-label", `${def.name}, cost ${def.cost} ember${def.cost === 1 ? "" : "s"}. ${def.text}${playable ? ` Key ${index + 1}.` : ""}`);
+    if (playable) {
+      element.type = "button";
+      element.disabled = state.turn !== "player" || state.finished || def.cost > state.energy;
+      element.addEventListener("click", () => playPlayerCard(index, true));
+      element.addEventListener("mouseenter", () => setPreview(card.id));
+      element.addEventListener("mouseleave", () => {
+        if (document.activeElement !== element) setPreview(null);
+      });
+      element.addEventListener("focus", () => setPreview(card.id));
+      element.addEventListener("blur", () => setPreview(null));
+    }
+    element.innerHTML = `
+      <span class="card-top">
+        <span class="cost">${def.cost}</span>
+        <span class="card-type">${def.rarity}<br>${def.type}</span>
+      </span>
+      <span class="card-art" aria-hidden="true">
+        <span class="art-symbol">${def.symbol}</span><span class="art-value">${mainValue(def)}</span>
+      </span>
+      <span class="card-name">${def.name}</span>
+      <span class="card-text">${def.text}</span>
+      <span class="card-footer">${badges(def)}</span>
+      ${playable ? `<span class="keycap">${index + 1}</span>` : ""}
+    `;
+    return element;
+  }
+
+  function renderLast(actor) {
+    const container = $(actor + "-last");
+    const card = state.last[actor];
+    const who = actor === "player" ? "Stag" : "Raven";
+    if (!card) {
+      container.innerHTML = `
+        <div class="mini-card empty" aria-hidden="true">✦</div>
+        <div class="last-copy"><span class="eyebrow">${who} played</span><b>Awaiting a card</b></div>
+      `;
+      return;
+    }
+    const def = CARD_TYPES[card.type];
+    const animated = state.lastAnimated === actor ? " played" : "";
+    container.innerHTML = `
+      <div class="mini-card ${def.type}${animated}" aria-hidden="true">
+        <span class="mini-symbol">${def.symbol}</span>
+        <span class="mini-number">${mainValue(def)}</span>
+      </div>
+      <div class="last-copy">
+        <span class="eyebrow">${who} played</span>
+        <b>${def.name}</b>
+        ${badges(def)}
+      </div>
+    `;
+  }
+
+  function forecast(def) {
+    const target = state.enemy;
+    let guard = target.guard;
+    const broken = Math.min(guard, def.sunder || 0);
+    guard -= broken;
+    const blocked = Math.min(guard, def.damage || 0);
+    const lifeDamage = Math.min(target.life, (def.damage || 0) - blocked);
+    const healed = Math.min(def.heal || 0, MAX_LIFE - state.player.life);
+    const parts = [];
+    if (broken) parts.push(`${broken} guard broken`);
+    if (blocked) parts.push(`${blocked} blocked`);
+    if (lifeDamage) parts.push(`${lifeDamage} life damage`);
+    if (def.guard) parts.push(`+${def.guard} guard`);
+    if (def.heal) parts.push(`+${healed} life`);
+    return parts.join(" · ") || "No immediate effect";
+  }
+
+  function setPreview(cardId) {
+    previewId = cardId;
+    renderCrownfire();
+  }
+
+  function renderCrownfire() {
+    if (!state) return;
+    const track = $("crownfire-track");
+    const previewCard = state.turn === "player" && !state.finished
+      ? state.player.hand.find(card => card.id === previewId)
+      : null;
+    const def = previewCard ? CARD_TYPES[previewCard.type] : null;
+    const affordable = def && def.cost <= state.energy;
+    const shownEnergy = affordable ? state.energy - def.cost : state.energy;
+    const bank = state.finished ? 0 : shownEnergy * BANK_GUARD;
+
+    track.setAttribute("aria-label", state.finished ? "Duel decided" :
+      `${shownEnergy} unspent embers would become ${bank} guard at turn end`);
+    $("bank-caption").textContent = state.finished ? "Duel decided" :
+      state.turn === "player"
+        ? affordable ? `After card: bank ${bank} guard` : `End now: gain ${bank} guard`
+        : `Raven could bank ${bank} guard`;
+    $("preview-copy").textContent = state.finished ? "" :
+      state.turn !== "player" ? "The Raven weighs its options" :
+      def ? affordable
+        ? `${forecast(def)} · ${def.cost * BANK_GUARD} less banked guard`
+        : "Not enough embers"
+      : "Hover or focus a card to forecast";
+
+    track.replaceChildren();
+    for (let i = 0; i < MAX_ENERGY; i++) {
+      const token = document.createElement("span");
+      token.className = "fire-token" +
+        (state.finished || i >= state.energy ? " off" :
+          affordable && i >= shownEnergy ? " preview-spent" : "");
+      token.textContent = "✦";
+      token.setAttribute("aria-hidden", "true");
+      track.appendChild(token);
+    }
+    const arrow = document.createElement("span");
+    arrow.className = "fire-arrow";
+    arrow.textContent = "→";
+    arrow.setAttribute("aria-hidden", "true");
+    const shield = document.createElement("span");
+    shield.className = "fire-shield";
+    shield.textContent = `+${bank}`;
+    shield.setAttribute("aria-hidden", "true");
+    track.append(arrow, shield);
+  }
+
+  function render() {
+    if (!state) return;
+    const p = state.player;
+    const e = state.enemy;
+    $("player-life").textContent = p.life;
+    $("player-guard").textContent = p.guard;
+    $("enemy-life").textContent = e.life;
+    $("enemy-guard").textContent = e.guard;
+    $("player-meter").style.width = `${100 * p.life / MAX_LIFE}%`;
+    $("enemy-meter").style.width = `${100 * e.life / MAX_LIFE}%`;
+    $("deck-count").textContent = state.deck.length;
+    $("discard-count").textContent = state.discard.length;
+    $("enemy-count").textContent = e.hand.length;
+    $("turn-label").textContent = state.finished ? "Duel decided" :
+      state.turn === "player" ? "Your turn" : "Raven is thinking";
+    $("round-label").textContent = `Round ${state.round}`;
+    $("energy-label").textContent = state.turn === "player" ? "Your embers" : "Raven embers";
+    $("energy-count").textContent = `${state.energy} / ${MAX_ENERGY}`;
+    $("energy-row").setAttribute("aria-label", `${state.energy} of ${MAX_ENERGY} embers available`);
+    $("action-hint").textContent = state.finished ? "The duel is over." :
+      state.turn === "player" ? "Unspent embers become guard when you end your turn." :
+      "The Raven is choosing its next move.";
+    $("end-turn").disabled = state.turn !== "player" || state.finished;
+
+    $("energy-row").replaceChildren(...Array.from({ length: MAX_ENERGY }, (_, i) => {
+      const ember = document.createElement("div");
+      ember.className = "ember" + (i >= state.energy ? " off" : "");
+      ember.innerHTML = "<span>✦</span>";
+      return ember;
+    }));
+
+    renderCrownfire();
+    $("enemy-hand").replaceChildren(...e.hand.map((card, i) => cardElement(card, i, false)));
+    $("player-hand").replaceChildren(...p.hand.map((card, i) => cardElement(card, i, true)));
+    $("history").replaceChildren(...state.history.map(message => {
+      const li = document.createElement("li");
+      li.textContent = message;
+      return li;
+    }));
+    renderLast("player");
+    renderLast("enemy");
+    state.lastAnimated = null;
+  }
+
+  function animatePanel(id) {
+    const panel = $(id);
+    panel.classList.remove("flash");
+    void panel.offsetWidth;
+    panel.classList.add("flash");
+  }
+
+  function applyCard(actorKey, card) {
+    const actor = state[actorKey];
+    const targetKey = actorKey === "player" ? "enemy" : "player";
+    const target = state[targetKey];
+    const def = CARD_TYPES[card.type];
+    const parts = [];
+
+    if (def.sunder) {
+      const broken = Math.min(target.guard, def.sunder);
+      target.guard -= broken;
+      parts.push(`breaks ${broken} guard`);
+    }
+    if (def.damage) {
+      const absorbed = Math.min(target.guard, def.damage);
+      target.guard -= absorbed;
+      const lifeDamage = Math.min(target.life, def.damage - absorbed);
+      target.life -= lifeDamage;
+      parts.push(`deals ${def.damage} damage${absorbed ? ` (${absorbed} blocked)` : ""}`);
+      animatePanel(targetKey + "-panel");
+    }
+    if (def.guard) {
+      actor.guard += def.guard;
+      parts.push(`gains ${def.guard} guard`);
+    }
+    if (def.heal) {
+      const restored = Math.min(def.heal, MAX_LIFE - actor.life);
+      actor.life += restored;
+      parts.push(`restores ${restored} life`);
+    }
+    state.last[actorKey] = card;
+    state.lastAnimated = actorKey;
+    state.cardsPlayed++;
+    const name = actorKey === "player" ? "Stag" : "Raven";
+    addHistory(`${name} plays ${def.name}: ${parts.join(", ")}.`);
+  }
+
+  function checkEnd() {
+    if (state.enemy.life > 0 && state.player.life > 0) return false;
+    state.finished = true;
+    previewId = null;
+    const won = state.enemy.life <= 0;
+    schedule(() => showResult(won), 500);
+    return true;
+  }
+
+  function playPlayerCard(index, restoreFocus = false) {
+    if (!state || state.finished || state.turn !== "player") return;
+    const card = state.player.hand[index];
+    if (!card) return;
+    const def = CARD_TYPES[card.type];
+    if (def.cost > state.energy) return;
+    state.energy -= def.cost;
+    state.player.hand.splice(index, 1);
+    state.discard.push(card);
+    previewId = null;
+    applyCard("player", card);
+    const ended = checkEnd();
+    render();
+    if (restoreFocus && !ended) {
+      const cards = [...$("player-hand").querySelectorAll("button:not(:disabled)")];
+      const next = cards.find(button => Number(button.querySelector(".keycap").textContent) - 1 >= index) ||
+        cards[cards.length - 1] || $("end-turn");
+      next.focus({ preventScroll: true });
+    }
+  }
+
+  function bankEmbers(actorKey) {
+    const amount = state.energy * BANK_GUARD;
+    state[actorKey].guard += amount;
+    if (amount) {
+      const who = actorKey === "player" ? "Stag" : "Raven";
+      addHistory(`${who} banks ${state.energy} ember${state.energy === 1 ? "" : "s"} for ${amount} guard.`);
+    }
+    state.energy = 0;
+  }
+
+  function endPlayerTurn() {
+    if (!state || state.finished || state.turn !== "player") return;
+    previewId = null;
+    bankEmbers("player");
+    state.turn = "enemy";
+    state.energy = MAX_ENERGY;
+    drawToFive(state.enemy);
+    addHistory(`Round ${state.round}: the Raven takes its turn.`);
+    render();
+    schedule(enemyStep, 850);
+  }
+
+  /* Search affordable card orders and legal stopping points, including banked guard. */
+  function chooseEnemyCard(energy) {
+    const hand = state.enemy.hand;
+    const base = {
+      el: state.enemy.life,
+      eg: state.enemy.guard,
+      pl: state.player.life,
+      pg: state.player.guard
+    };
+    let bestScore = -Infinity;
+    let bestIndex = null;
+
+    function score(s, budget, count) {
+      if (s.pl <= 0) return 10000 - count;
+      const danger = base.el <= 8 ? 1.3 : 1;
+      const finalGuard = s.eg + budget * BANK_GUARD;
+      const guardValue = Math.min(finalGuard, 12) +
+        Math.max(0, finalGuard - 12) * .25;
+      const baseGuardValue = Math.min(base.eg, 12) +
+        Math.max(0, base.eg - 12) * .25;
+      return (base.pl - s.pl) * 2.5 +
+        (base.pg - s.pg) * 1.15 +
+        (guardValue - baseGuardValue) * .8 * danger +
+        (s.el - base.el) * 1.45 * danger -
+        count * .8;
+    }
+
+    function visit(s, budget, remaining, first, count) {
+      const value = score(s, budget, count);
+      if (value > bestScore + .001) {
+        bestScore = value;
+        bestIndex = first;
+      }
+      if (s.pl <= 0) return;
+
+      for (let n = 0; n < remaining.length; n++) {
+        const idx = remaining[n];
+        const d = CARD_TYPES[hand[idx].type];
+        if (d.cost > budget) continue;
+        const next = { ...s };
+        if (d.sunder) next.pg = Math.max(0, next.pg - d.sunder);
+        if (d.damage) {
+          const blocked = Math.min(next.pg, d.damage);
+          next.pg -= blocked;
+          next.pl = Math.max(0, next.pl - (d.damage - blocked));
+        }
+        if (d.guard) next.eg += d.guard;
+        if (d.heal) next.el = Math.min(MAX_LIFE, next.el + d.heal);
+        const rest = remaining.slice();
+        rest.splice(n, 1);
+        visit(next, budget - d.cost, rest, first === null ? idx : first, count + 1);
+      }
+    }
+
+    visit(base, energy, hand.map((_, i) => i), null, 0);
+    return bestIndex;
+  }
+
+  function enemyStep() {
+    if (!state || state.finished || state.turn !== "enemy") return;
+    const index = chooseEnemyCard(state.energy);
+    if (index === null) {
+      bankEmbers("enemy");
+      state.round++;
+      state.turn = "player";
+      state.energy = MAX_ENERGY;
+      drawToFive(state.player);
+      addHistory(`Round ${state.round}: your embers are renewed.`);
+      render();
+      $("end-turn").focus({ preventScroll: true });
+      return;
+    }
+
+    const card = state.enemy.hand.splice(index, 1)[0];
+    state.energy -= CARD_TYPES[card.type].cost;
+    state.discard.push(card);
+    applyCard("enemy", card);
+    const ended = checkEnd();
+    render();
+    if (!ended) schedule(enemyStep, 750);
+  }
+
+  function showResult(won) {
+    if (!state || !state.finished) return;
+    const result = $("result-screen");
+    result.classList.toggle("win", won);
+    result.classList.toggle("loss", !won);
+    $("result-label").textContent = won ? "Victory · the grove endures" : "Defeat · the ashes settle";
+    $("result-crest").classList.toggle("raven", !won);
+    $("result-symbol").setAttribute("href", won ? "#stag-mark" : "#raven-mark");
+    $("result-title").innerHTML = won ? "The crown <em>is yours.</em>" : "The Raven <em>prevails.</em>";
+    $("result-copy").textContent = won ?
+      "The Raven yields. Your fire burns bright beneath the boughs." :
+      "Your final ember fades. The woodland waits for your return.";
+    $("result-rounds").textContent = state.round;
+    $("result-life").textContent = state.player.life;
+    $("result-enemy-life").textContent = state.enemy.life;
+    $("result-cards").textContent = state.cardsPlayed;
+    showScreen("result");
+    $("again-button").focus({ preventScroll: true });
+  }
+
+  function loadTablePreset() {
+    cancelTimer();
+    gameVersion++;
+    previewId = null;
+    const deck = makeDeck();
+    function take(type) {
+      const index = deck.findIndex(card => card.type === type);
+      return deck.splice(index, 1)[0];
+    }
+    const playerHand = ["thorn", "briar", "bark", "feast", "sunder"].map(take);
+    const enemyHand = ["flame", "grove", "thorn", "mend", "crown"].map(take);
+    const playerLast = take("thorn");
+    const enemyLast = take("grove");
+    const discard = [playerLast, enemyLast, ...deck.splice(0, 6)];
+    state = {
+      player: { life: 16, guard: 3, hand: playerHand },
+      enemy: { life: 13, guard: 5, hand: enemyHand },
+      deck,
+      discard,
+      energy: MAX_ENERGY,
+      round: 4,
+      turn: "player",
+      finished: false,
+      last: { player: playerLast, enemy: enemyLast },
+      lastAnimated: null,
+      cardsPlayed: 8,
+      history: [
+        "Round 4: your embers are renewed.",
+        "Raven plays Grove Ward: gains 7 guard.",
+        "Stag plays Thorn Strike: deals 3 damage (2 blocked).",
+        "Raven plays Cinder Lance: deals 6 damage (3 blocked).",
+        "The duel continues beneath the ancient boughs."
+      ]
+    };
+    showScreen("table");
+    render();
+  }
+
+  function loadResultPreset(won) {
+    newGame();
+    state.round = won ? 7 : 6;
+    state.player.life = won ? 8 : 0;
+    state.enemy.life = won ? 0 : 5;
+    state.cardsPlayed = won ? 23 : 20;
+    state.finished = true;
+    showResult(won);
+  }
+
+  $("start-button").addEventListener("click", newGame);
+  $("again-button").addEventListener("click", newGame);
+  $("new-game").addEventListener("click", newGame);
+  $("end-turn").addEventListener("click", endPlayerTurn);
+  $("rules-button").addEventListener("click", () => {
+    const detail = $("rules-detail");
+    const opening = detail.classList.contains("hidden");
+    detail.classList.toggle("hidden", !opening);
+    $("rules-button").setAttribute("aria-expanded", String(opening));
+    $("rules-button").textContent = opening ? "Close rules" : "How to play";
+  });
+
+  document.addEventListener("keydown", event => {
+    if (!state || screens.table.classList.contains("hidden") || state.finished) return;
+    if (event.repeat || event.altKey || event.ctrlKey || event.metaKey || event.shiftKey) return;
+
+    const active = document.activeElement;
+    const tag = active && active.tagName;
+    const isEditing = active &&
+      (/^(INPUT|TEXTAREA|SELECT)$/.test(tag) || active.isContentEditable);
+    const isControl = active &&
+      (/^(BUTTON|INPUT|TEXTAREA|SELECT|A)$/.test(tag) || active.isContentEditable);
+
+    if (/^[1-5]$/.test(event.key) && !isEditing) {
+      event.preventDefault();
+      playPlayerCard(Number(event.key) - 1, true);
+    } else if (event.key === " " && !isControl) {
+      event.preventDefault();
+      endPlayerTurn();
+    }
+    /* Space and Enter retain native behavior on focused buttons. */
+  });
+
+  const requestedScreen = new URLSearchParams(location.search).get("screen");
+  if (requestedScreen === "table") loadTablePreset();
+  else if (requestedScreen === "win") loadResultPreset(true);
+  else if (requestedScreen === "loss") loadResultPreset(false);
+  else showScreen("title");
+})();
+</script>
+</body>
+</html>
